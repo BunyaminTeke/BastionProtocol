@@ -1,12 +1,13 @@
 using System.Collections;
+using Unity.PlasticSCM.Editor.WebApi;
 using UnityEngine;
 
-public class Rifle : MonoBehaviour
+public class Weapon : MonoBehaviour
 {
-    [Header("Weapon Settings")]
-    [SerializeField] private float damage = 25f;
-    [SerializeField] private float fireRate = 10f;
-    [SerializeField] private float range = 100f;
+
+    [Header("Weapon Data")]
+    [SerializeField] private WeaponData weaponData;
+
     private float fireTimer;
 
     [Header("References")]
@@ -16,9 +17,8 @@ public class Rifle : MonoBehaviour
 
 
     [Header("Ammo Settings")]
-    [SerializeField] private int magazineSize = 30;
+    
     [SerializeField] private int reserveAmmo = 120;
-    [SerializeField] private float reloadDuration = 2f;
 
     private int currentAmmo;
     private bool isReloading;
@@ -26,7 +26,8 @@ public class Rifle : MonoBehaviour
 
     void Awake()
     {
-        currentAmmo = magazineSize;
+        currentAmmo = weaponData.magazineSize;
+        reserveAmmo = weaponData.startingReserveAmmo;
     }
 
 
@@ -38,7 +39,7 @@ public class Rifle : MonoBehaviour
 
     void HandleFire()
     {
-        float fireInterval = 1f / fireRate;
+        float fireInterval = 1f / weaponData.fireRate;
 
         fireTimer -= Time.deltaTime;
 
@@ -52,21 +53,28 @@ public class Rifle : MonoBehaviour
         }
     }
 
+    private void OnDisable()
+    {
+        StopAllCoroutines();
+        isReloading = false;
+    }
+
     void Shoot()
     {
         currentAmmo -= 1;
+        Debug.Log("Ammo: " + currentAmmo);
         Vector3 targetPoint = playerCamera.position
-                            + playerCamera.forward * range;
+                            + playerCamera.forward * weaponData.range;
 
         if (Physics.Raycast(playerCamera.position,
                             playerCamera.forward,
                             out RaycastHit hit,
-                            range,
+                            weaponData.range,
                             hitLayers))
         {
 
             if(hit.collider.TryGetComponent<Health>(out Health health))
-                health.TakeDamage(damage);
+                health.TakeDamage(weaponData.damage);
 
             targetPoint = hit.point;
         }
@@ -82,7 +90,7 @@ public class Rifle : MonoBehaviour
         if (isReloading)
             return;
 
-        if (currentAmmo >= magazineSize || reserveAmmo <= 0)
+        if (currentAmmo >= weaponData.magazineSize || reserveAmmo <= 0)
             return;
 
         if (Input.GetKeyDown(KeyCode.R) || currentAmmo <= 0)
@@ -97,9 +105,9 @@ public class Rifle : MonoBehaviour
 
         Debug.Log("Reload başladı");
 
-        yield return new WaitForSeconds(reloadDuration);
+        yield return new WaitForSeconds(weaponData.reloadDuration);
 
-        int missingAmmo = magazineSize - currentAmmo;
+        int missingAmmo = weaponData.magazineSize - currentAmmo;
         int ammoToReload = Mathf.Min(missingAmmo, reserveAmmo);
 
         currentAmmo += ammoToReload;

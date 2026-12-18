@@ -1213,6 +1213,9 @@ MonoBehaviour:
   hitLayers:
     serializedVersion: 2
     m_Bits: 896
+  magazineSize: 30
+  reserveAmmo: 120
+  reloadDuration: 2
 --- !u!1 &1918969399
 GameObject:
   m_ObjectHideFlags: 0
