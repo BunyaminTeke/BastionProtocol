@@ -1,5 +1,5 @@
+using System;
 using System.Collections;
-using Unity.PlasticSCM.Editor.WebApi;
 using UnityEngine;
 
 public class Weapon : MonoBehaviour
@@ -22,6 +22,10 @@ public class Weapon : MonoBehaviour
 
     private int currentAmmo;
     private bool isReloading;
+
+    public event Action<int, int> OnAmmoChanged;
+    public int CurrentAmmo => currentAmmo;
+    public int ReserveAmmo => reserveAmmo;
 
 
     void Awake()
@@ -62,6 +66,7 @@ public class Weapon : MonoBehaviour
     void Shoot()
     {
         currentAmmo -= 1;
+        OnAmmoChanged?.Invoke(currentAmmo, reserveAmmo);
         Debug.Log("Ammo: " + currentAmmo);
         Vector3 targetPoint = playerCamera.position
                             + playerCamera.forward * weaponData.range;
@@ -116,6 +121,7 @@ public class Weapon : MonoBehaviour
         isReloading = false;
 
         Debug.Log("Reload bitti");
+        OnAmmoChanged?.Invoke(currentAmmo, reserveAmmo);
         Debug.Log("Mühimmat: " + currentAmmo + "/" + reserveAmmo);
     }
 }

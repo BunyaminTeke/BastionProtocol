@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -7,14 +8,18 @@ public class WeaponController : MonoBehaviour
 
     private int currentWeaponIndex;
 
+    public event Action<Weapon> OnWeaponChanged;
+    public Weapon CurrentWeapon => weapons[currentWeaponIndex];
+
     void Start()
     {
         currentWeaponIndex = 0;
-
         for (int i = 0; i < weapons.Count; i++)
         {
             weapons[i].gameObject.SetActive(i == currentWeaponIndex);
         }
+
+        OnWeaponChanged?.Invoke(CurrentWeapon);
     }
 
     void Update()
@@ -42,6 +47,7 @@ public class WeaponController : MonoBehaviour
         weapons[index].gameObject.SetActive(true);
 
         currentWeaponIndex = index;
+        OnWeaponChanged?.Invoke(CurrentWeapon);
     }
 
 }

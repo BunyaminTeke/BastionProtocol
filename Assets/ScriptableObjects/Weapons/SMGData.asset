@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: SMGData
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   weaponName: Rifle
-  damage: 25
-  fireRate: 10
-  range: 100
-  magazineSize: 30
-  startingReserveAmmo: 120
-  reloadDuration: 2
+  damage: 15
+  fireRate: 15
+  range: 50
+  magazineSize: 40
+  startingReserveAmmo: 160
+  reloadDuration: 1.5

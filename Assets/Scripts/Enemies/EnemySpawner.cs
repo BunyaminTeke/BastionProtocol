@@ -1,0 +1,117 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class EnemySpawner : MonoBehaviour
+{
+    [SerializeField] private EnemyMovement enemyPrefab;
+    [SerializeField] private Transform castleTarget;
+    [SerializeField] private Health castleHealth;
+
+
+
+    [Header("Wave Settings")]
+    [SerializeField] private int enemiesPerWave = 5;
+    [SerializeField] private float spawnInterval = 1f;
+    [SerializeField] private int totalWaves = 5;
+    [SerializeField] private int enemyIncreasePerWave = 3;
+    [SerializeField] private float timeBetweenWaves = 10f;
+    private int currentWave = 0;
+    private bool isSpawning;
+    private List<Health> aliveEnemies = new List<Health>();
+
+
+    public int AliveEnemyCount => aliveEnemies.Count;
+    public int CurrentWave => currentWave;
+    public int TotalWaves => totalWaves;
+    public event Action OnAllWavesCompleted;
+    public event Action<int, int> OnWaveChanged;
+    public event Action<int> OnEnemyCountChanged;
+    void Awake()
+    {
+        StartCoroutine(GameLoop());
+    }
+
+    void SpawnEnemy()
+    {
+
+        EnemyMovement enemy = Instantiate(
+            enemyPrefab,
+            transform.position + Vector3.up,
+            Quaternion.identity
+        );
+
+        enemy.Initialize(castleTarget, castleHealth);
+
+        Health enemyHealth = enemy.GetComponent<Health>();
+        aliveEnemies.Add(enemyHealth);
+
+        OnEnemyCountChanged?.Invoke(aliveEnemies.Count);
+
+        enemyHealth.OnDeath += HandleEnemyDeath;
+
+    }
+
+    private void HandleEnemyDeath(Health deadHealth)
+    {
+        deadHealth.OnDeath -= HandleEnemyDeath;
+        aliveEnemies.Remove(deadHealth);
+
+        Debug.Log("Kalan Düşman Sayısı: " + aliveEnemies.Count);
+        OnEnemyCountChanged?.Invoke(aliveEnemies.Count);
+        
+        Destroy(deadHealth.gameObject);
+
+        CheckWaveCompletion();
+
+    }
+
+    private void CheckWaveCompletion()
+    {
+        if (!isSpawning && aliveEnemies.Count == 0)
+        {
+            Debug.Log("Dalga Tamamlandı");
+        }
+    }
+
+    private IEnumerator SpawnWave()
+    {
+        isSpawning = true;
+
+        for (int i = 0; i < enemiesPerWave; i++)
+        {
+            SpawnEnemy();
+            
+            if (i < enemiesPerWave - 1)
+            {
+                yield return new WaitForSeconds(spawnInterval);
+            }
+        }
+
+        isSpawning = false;
+        CheckWaveCompletion();
+    }
+
+    private IEnumerator GameLoop()
+    {
+        for (int i = 0; i < totalWaves; i++)
+        {
+            yield return new WaitForSeconds(timeBetweenWaves);
+
+            currentWave = i + 1;
+            OnWaveChanged?.Invoke(currentWave, totalWaves);
+
+            Debug.Log("Dalga Başladı: " + currentWave);
+
+            yield return StartCoroutine(SpawnWave());
+
+            yield return new WaitUntil(() => aliveEnemies.Count == 0);
+
+            enemiesPerWave += enemyIncreasePerWave;
+        }
+
+        Debug.Log("Oyun Kazanıldı");
+        OnAllWavesCompleted?.Invoke();
+    }
+}
