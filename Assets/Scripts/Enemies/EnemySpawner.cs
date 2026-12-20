@@ -22,12 +22,15 @@ public class EnemySpawner : MonoBehaviour
     private List<Health> aliveEnemies = new List<Health>();
 
 
+    private int remainingCountdown;
+    public int RemainingCountdown => remainingCountdown;
     public int AliveEnemyCount => aliveEnemies.Count;
     public int CurrentWave => currentWave;
     public int TotalWaves => totalWaves;
     public event Action OnAllWavesCompleted;
     public event Action<int, int> OnWaveChanged;
     public event Action<int> OnEnemyCountChanged;
+    public event Action<int> OnCountDownChanged;
     void Awake()
     {
         StartCoroutine(GameLoop());
@@ -97,7 +100,7 @@ public class EnemySpawner : MonoBehaviour
     {
         for (int i = 0; i < totalWaves; i++)
         {
-            yield return new WaitForSeconds(timeBetweenWaves);
+            yield return StartCoroutine(WaveCountDown());
 
             currentWave = i + 1;
             OnWaveChanged?.Invoke(currentWave, totalWaves);
@@ -113,5 +116,17 @@ public class EnemySpawner : MonoBehaviour
 
         Debug.Log("Oyun Kazanıldı");
         OnAllWavesCompleted?.Invoke();
+    }
+
+    private IEnumerator WaveCountDown()
+    {
+        for (int i = ((int)timeBetweenWaves); i > 0; i--)
+        {
+            OnCountDownChanged?.Invoke(i);
+
+            yield return new WaitForSeconds(1f);
+        }
+
+        OnCountDownChanged?.Invoke(0);
     }
 }

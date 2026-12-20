@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 [RequireComponent(typeof(CharacterController))]
@@ -23,7 +24,12 @@ public class PlayerMovements : MonoBehaviour
     private bool sprintRequested;
     private bool isSprinting;
 
+    public event Action<float, float> OnStaminaChanged;
+    public float Stamina => stamina;
+    public float MaxStamina => maxStamina;
     private CharacterController characterController;
+
+    private bool isSprintJump;
 
     void Awake()
     {
@@ -38,6 +44,7 @@ public class PlayerMovements : MonoBehaviour
         HandleGravity();
         ReadInput();
         HandleSprint();
+        HandleJump();
         HandleStamina();
         HandleMove();
     }
@@ -47,8 +54,7 @@ public class PlayerMovements : MonoBehaviour
         float horizontal = Input.GetAxisRaw("Horizontal");
         float vertical = Input.GetAxisRaw("Vertical");
 
-        if (Input.GetKeyDown(KeyCode.Space))
-            HandleJump();
+        
 
         sprintRequested = Input.GetKey(KeyCode.LeftShift);
 
@@ -61,6 +67,16 @@ public class PlayerMovements : MonoBehaviour
     }
     void HandleSprint()
     {
+
+        if (!characterController.isGrounded)
+        {
+            isSprinting = false;
+            currentSpeed = isSprintJump ? sprintSpeed : walkSpeed;
+            return;
+        }
+
+        isSprintJump = false;
+
         if (isSprinting)
         {
             if (stamina <= 0f || !sprintRequested || moveDirection.sqrMagnitude <= 0f || !characterController.isGrounded || verticalVelocity > 0f)
@@ -84,22 +100,32 @@ public class PlayerMovements : MonoBehaviour
     }
     void HandleStamina()
     {
-        if (isSprinting)
+        float previousStamina = stamina;
+
+        bool isAirborne = !characterController.isGrounded
+                          || verticalVelocity > 0f;
+
+        if (isSprinting || (isAirborne && isSprintJump))
         {
             stamina -= Time.deltaTime * staminaDrainRate;
 
-            if (stamina <= 0)
+            if (stamina <= 0f && !isAirborne)
             {
                 isSprinting = false;
                 currentSpeed = walkSpeed;
             }
         }
-        else
+        else if (!isAirborne)
         {
             stamina += Time.deltaTime * staminaRecoveryRate;
         }
 
         stamina = Mathf.Clamp(stamina, 0f, maxStamina);
+
+        if (previousStamina != stamina)
+        {
+            OnStaminaChanged?.Invoke(stamina, maxStamina);
+        }
     }
 
     void HandleMove()
@@ -115,8 +141,12 @@ public class PlayerMovements : MonoBehaviour
 
     void HandleJump()
     {
-        if (characterController.isGrounded)
+        if (Input.GetKeyDown(KeyCode.Space) &&
+            characterController.isGrounded)
+        {
+            isSprintJump = isSprinting;
             verticalVelocity = jumpSpeed;
+        }
     }
 
     void HandleGravity()

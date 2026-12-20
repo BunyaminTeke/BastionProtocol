@@ -1,10 +1,14 @@
+using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
     [SerializeField] private EnemySpawner spawner;
     [SerializeField] private Health castleHealth;
 
+    public event Action<GameState> OnGameStateChanged;
+    public GameState CurrentState => currentState;
     public enum GameState
     {
         Playing,
@@ -43,9 +47,23 @@ public class GameManager : MonoBehaviour
 
         currentState = newState;
 
-        Debug.Log("Oyun Durumu: " + currentState);
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
 
         Time.timeScale = 0f;
+
+        Debug.Log("Oyun Durumu: " + currentState);
+
+        OnGameStateChanged?.Invoke(currentState);
+    }
+
+    public void RestartGame()
+    {
+        Time.timeScale = 1f;
+
+        SceneManager.LoadScene(
+            SceneManager.GetActiveScene().buildIndex
+        );
     }
 
 }
