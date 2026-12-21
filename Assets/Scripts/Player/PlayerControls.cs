@@ -20,13 +20,17 @@ public class PlayerControls : MonoBehaviour
         HandleGameStateChanged(gameManager.CurrentState);
     }
 
-    private void HandleGameStateChanged(GameManager.GameState state)
+    void HandleGameStateChanged(GameManager.GameState state)
     {
-        bool canControl = state == GameManager.GameState.Playing;
+        SetControls(state == GameManager.GameState.Playing);
+    }
 
+    public void SetControls(bool canControl)
+    {
         foreach (MonoBehaviour script in controlScripts)
         {
             script.enabled = canControl;
         }
     }
+
 }
