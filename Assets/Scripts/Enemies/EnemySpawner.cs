@@ -10,6 +10,8 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField] private Health castleHealth;
 
 
+    [SerializeField] private Transform[] spawnPoints;
+
 
     [Header("Wave Settings")]
     [SerializeField] private int enemiesPerWave = 5;
@@ -39,9 +41,13 @@ public class EnemySpawner : MonoBehaviour
     void SpawnEnemy()
     {
 
+        Transform spawnPoint = spawnPoints[
+            UnityEngine.Random.Range(0, spawnPoints.Length)
+        ];
+
         EnemyMovement enemy = Instantiate(
             enemyPrefab,
-            transform.position + Vector3.up,
+            spawnPoint.position + Vector3.up,
             Quaternion.identity
         );
 
