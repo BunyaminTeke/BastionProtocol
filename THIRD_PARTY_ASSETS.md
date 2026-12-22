@@ -82,3 +82,17 @@ License: CC0 1.0
 
 URL: https://www.patreon.com/quaternius/posts/animated-mech-18-49124054
 
+
+
+\### Cyberpunk Game Kit
+
+Author: Quaternius
+
+Source: Poly Pizza
+
+License: CC0 1.0
+
+URL: https://poly.pizza/bundle/Cyberpunk-Pack-Hkfxa8K8zF
+
+
+
