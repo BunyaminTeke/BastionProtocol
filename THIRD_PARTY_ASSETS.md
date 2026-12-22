@@ -54,3 +54,31 @@ License: CC0 1.0
 
 URL: https://freesound.org/people/okieactor/sounds/415912/
 
+
+
+
+
+\## 3D Models
+
+
+
+\### Sci-Fi Modular Gun Pack
+
+Author: Quaternius
+
+Source: Poly Pizza
+
+License: CC0 1.0
+
+URL: https://poly.pizza/bundle/Sci-Fi-Modular-Gun-Pack-TbRddR9Fsu
+
+
+
+\### Animated Mech Pack
+
+Author: Quaternius
+
+License: CC0 1.0
+
+URL: https://www.patreon.com/quaternius/posts/animated-mech-18-49124054
+

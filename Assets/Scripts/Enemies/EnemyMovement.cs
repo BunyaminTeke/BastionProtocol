@@ -13,6 +13,8 @@ public class EnemyMovement : MonoBehaviour
     [SerializeField] private Health castleHealth;
     [SerializeField] private float attackingDamage = 10f;
 
+    [SerializeField] private Animator animator;
+
     private Health health;
     private bool isDead;
 
@@ -44,6 +46,9 @@ public class EnemyMovement : MonoBehaviour
         {
             isAttacking = true;
             agent.isStopped = true;
+
+            animator.SetBool("IsMoving", false);
+            animator.SetBool("IsAttacking", true);
         }
     }
 
@@ -75,7 +80,15 @@ public class EnemyMovement : MonoBehaviour
     {
         isDead = true;
         isAttacking = false;
+
         agent.isStopped = true;
+        agent.enabled = false;
+
+        GetComponent<Collider>().enabled = false;
+
+        animator.SetBool("IsMoving", false);
+        animator.SetBool("IsAttacking", false);
+        animator.SetBool("IsDead", true);
     }
 
     public void Initialize(Transform target, Health castleHealth)
@@ -86,6 +99,7 @@ public class EnemyMovement : MonoBehaviour
         Debug.Log("Hedef konumu: " + target.position);
 
         agent.SetDestination(target.position);
+        animator.SetBool("IsMoving", true);
     }
 
 }

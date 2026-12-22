@@ -64,7 +64,7 @@ public class EnemySpawner : MonoBehaviour
         Debug.Log("Kalan Düşman Sayısı: " + aliveEnemies.Count);
         OnEnemyCountChanged?.Invoke(aliveEnemies.Count);
         
-        Destroy(deadHealth.gameObject);
+        Destroy(deadHealth.gameObject, 2f);
 
         CheckWaveCompletion();
 
@@ -114,7 +114,8 @@ public class EnemySpawner : MonoBehaviour
             enemiesPerWave += enemyIncreasePerWave;
         }
 
-        Debug.Log("Oyun Kazanıldı");
+        yield return new WaitForSeconds(2f);
+
         OnAllWavesCompleted?.Invoke();
     }
 
