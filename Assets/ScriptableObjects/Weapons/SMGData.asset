@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6c52b6db9e6138b4a9bd4e479db60bb4, type: 3}
   m_Name: SMGData
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  fireSound: {fileID: 8300000, guid: f53660319fbceed44a8720dd284e1e01, type: 3}
+  reloadSound: {fileID: 8300000, guid: 73fca9c94e4c9624ab9287f0439ddd88, type: 3}
   weaponName: Rifle
   damage: 15
   fireRate: 15

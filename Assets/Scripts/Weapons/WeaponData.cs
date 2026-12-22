@@ -4,6 +4,10 @@ using UnityEngine;
                  menuName = "Weapons/Weapon Data")]
 public class WeaponData : ScriptableObject
 {
+    [Header("Audio Settings")]
+    public AudioClip fireSound;
+    public AudioClip reloadSound;
+
     public string weaponName;
 
     public float damage = 25f;

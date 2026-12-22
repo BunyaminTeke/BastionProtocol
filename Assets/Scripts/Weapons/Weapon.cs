@@ -27,7 +27,11 @@ public class Weapon : MonoBehaviour
     public int CurrentAmmo => currentAmmo;
     public int ReserveAmmo => reserveAmmo;
 
+    [SerializeField] private AudioSource weaponAudio;
 
+    [Header("Visual Effects")]
+    [SerializeField] private ParticleSystem muzzleFlash;
+    [SerializeField] private BulletTracer bulletTracerPrefab;
     void Awake()
     {
         currentAmmo = weaponData.magazineSize;
@@ -57,17 +61,43 @@ public class Weapon : MonoBehaviour
         }
     }
 
-    private void OnDisable()
+    void SpawnBulletTracer(Vector3 targetPoint)
+    {
+        if (bulletTracerPrefab == null) return;
+
+        BulletTracer tracer = Instantiate(bulletTracerPrefab);
+
+        tracer.Initialize(
+            muzzlePoint.position,
+            targetPoint
+        );
+    }
+
+    void OnDisable()
     {
         StopAllCoroutines();
         isReloading = false;
-    }
 
+        if (weaponAudio != null)
+        {
+            weaponAudio.Stop();
+        }
+    }
     void Shoot()
     {
+        if (weaponData.fireSound != null)
+        {
+            weaponAudio.PlayOneShot(weaponData.fireSound);
+        }
+        
+        if (muzzleFlash != null)
+        {
+            muzzleFlash.Emit(12);
+        }
+
         currentAmmo -= 1;
         OnAmmoChanged?.Invoke(currentAmmo, reserveAmmo);
-        Debug.Log("Ammo: " + currentAmmo);
+
         Vector3 targetPoint = playerCamera.position
                             + playerCamera.forward * weaponData.range;
 
@@ -84,10 +114,7 @@ public class Weapon : MonoBehaviour
             targetPoint = hit.point;
         }
 
-        Debug.DrawLine(muzzlePoint.position,
-                       targetPoint,
-                       Color.red,
-                       0.2f);
+        SpawnBulletTracer(targetPoint);
     }
 
     void HandleReload()
@@ -108,7 +135,10 @@ public class Weapon : MonoBehaviour
     {
         isReloading = true;
 
-        Debug.Log("Reload başladı");
+        if (weaponData.reloadSound != null)
+        {
+            weaponAudio.PlayOneShot(weaponData.reloadSound);
+        }
 
         yield return new WaitForSeconds(weaponData.reloadDuration);
 
@@ -119,9 +149,8 @@ public class Weapon : MonoBehaviour
         reserveAmmo -= ammoToReload;
 
         isReloading = false;
-
-        Debug.Log("Reload bitti");
+    
         OnAmmoChanged?.Invoke(currentAmmo, reserveAmmo);
-        Debug.Log("Mühimmat: " + currentAmmo + "/" + reserveAmmo);
+  
     }
 }
