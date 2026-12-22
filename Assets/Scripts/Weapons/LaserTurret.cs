@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using System;
 
 public class LaserTurret : MonoBehaviour, IInteractable
 {
@@ -24,6 +25,17 @@ public class LaserTurret : MonoBehaviour, IInteractable
     [SerializeField] private LayerMask enemyLayer;
     [SerializeField] private LineRenderer laserBeam;
 
+
+
+    [SerializeField] private AudioSource laserAudio;
+
+    public event Action<float, float> OnEnergyChanged;
+    public event Action<TurretState> OnTurretStateChanged;
+
+    public float CurrentEnergy => currentEnergy;
+    public float MaxEnergy => maxEnergy;
+    public TurretState CurrentState => currentState;
+
     private float damageTimer;
 
     private float currentEnergy;
@@ -37,6 +49,15 @@ public class LaserTurret : MonoBehaviour, IInteractable
     }
 
     private TurretState currentState = TurretState.Available;
+
+    public bool CanInteract =>
+    currentState == TurretState.Available &&
+    gameManager.CurrentState == GameManager.GameState.Playing;
+
+    public string InteractionText =>
+    currentState == TurretState.Recharging
+        ? "Turret Recharging"
+        : "Use Laser Turret";
 
     public bool IsControlling =>
         currentState == TurretState.Aiming ||
@@ -82,21 +103,17 @@ public class LaserTurret : MonoBehaviour, IInteractable
 
     public void Interact()
     {
-        if (gameManager.CurrentState != GameManager.GameState.Playing)
-            return;
+        if (!CanInteract) return;
 
-        if (currentState != TurretState.Available)
-            return;
-
-        if (Time.frameCount == lastTransitionFrame)
-            return;
+        if (Time.frameCount == lastTransitionFrame) return;
 
         EnterTurret();
     }
 
     void EnterTurret()
     {
-        currentState = TurretState.Aiming;
+        ChangeState(TurretState.Aiming);
+
         lastTransitionFrame = Time.frameCount;
 
         playerControls.SetControls(false);
@@ -109,7 +126,8 @@ public class LaserTurret : MonoBehaviour, IInteractable
 
     void ExitTurret(TurretState nextState)
     {
-        currentState = nextState;
+        ChangeState(nextState);
+
         lastTransitionFrame = Time.frameCount;
 
         playerControls.SetControls(
@@ -121,11 +139,33 @@ public class LaserTurret : MonoBehaviour, IInteractable
 
         laserBeam.enabled = false;
         turretLook.enabled = false;
+
+        laserAudio.Stop();
     }
 
     void HandleAvailable()
     {
         RecoverEnergy();
+    }
+
+    void SetEnergy(float newEnergy)
+    {
+        newEnergy = Mathf.Clamp(newEnergy, 0f, maxEnergy);
+
+        if (currentEnergy == newEnergy) return;
+
+        currentEnergy = newEnergy;
+
+        OnEnergyChanged?.Invoke(currentEnergy, maxEnergy);
+    }
+
+    void ChangeState(TurretState newState)
+    {
+        if (currentState == newState) return;
+
+        currentState = newState;
+
+        OnTurretStateChanged?.Invoke(currentState);
     }
 
     void HandleAiming()
@@ -136,33 +176,31 @@ public class LaserTurret : MonoBehaviour, IInteractable
         }
         else if (Input.GetMouseButtonDown(0))
         {
-            currentState = TurretState.Firing;
+            ChangeState(TurretState.Firing);
+
             laserBeam.enabled = true;
             UpdateLaserBeam();
 
-            Debug.Log("Lazer ateşlemeye başladı!");
+            laserAudio.Play();
+
             damageTimer = 0f;
         }
     }
-
     void HandleFiring()
     {
-
         UpdateLaserBeam();
 
-        currentEnergy -= energyDrainRate * Time.deltaTime;
+        SetEnergy(
+            currentEnergy - energyDrainRate * Time.deltaTime
+        );
 
         damageTimer += Time.deltaTime;
 
-        if(damageTimer >= damageInterval)
+        if (damageTimer >= damageInterval)
         {
             DealLaserDamage();
             damageTimer -= damageInterval;
         }
-
-        currentEnergy = Mathf.Clamp(
-            currentEnergy, 0f, maxEnergy
-        );
 
         if (currentEnergy <= 0f)
         {
@@ -176,18 +214,14 @@ public class LaserTurret : MonoBehaviour, IInteractable
 
         if (currentEnergy >= minEnergyToUse)
         {
-            currentState = TurretState.Available;
-
-            Debug.Log("Taret tekrar kullanıma hazır!");
+            ChangeState(TurretState.Available);
         }
     }
 
     void RecoverEnergy()
     {
-        currentEnergy += energyRecoveryRate * Time.deltaTime;
-
-        currentEnergy = Mathf.Clamp(
-            currentEnergy, 0f, maxEnergy
+        SetEnergy(
+            currentEnergy + energyRecoveryRate * Time.deltaTime
         );
     }
 
