@@ -6,15 +6,15 @@
 
 # 
 
-# !\[Unity](https://img.shields.io/badge/Unity-6-black?logo=unity)
+# ![Unity](https://img.shields.io/badge/Unity-6-black?logo=unity)
 
-# !\[C#](https://img.shields.io/badge/Language-C%23-512BD4)
+# ![C#](https://img.shields.io/badge/Language-C%23-512BD4)
 
-# !\[Platform](https://img.shields.io/badge/Platform-Windows-blue)
+# ![Platform](https://img.shields.io/badge/Platform-Windows-blue)
 
-# !\[Version](https://img.shields.io/badge/Version-1.0.0-green)
+# ![Version](https://img.shields.io/badge/Version-1.0.0-green)
 
-# !\[Status](https://img.shields.io/badge/Status-Released-success)
+# ![Status](https://img.shields.io/badge/Status-Released-success)
 
 # 
 
