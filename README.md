@@ -1,535 +1,171 @@
-# \# BASTION PROTOCOL
-![Bastion Protocol](Screenshots/cover.png)
-# 
+# Bastion Protocol
 
-# \*\*DEFEND. SURVIVE. PREVAIL.\*\*
+**DEFEND. SURVIVE. PREVAIL.**
 
-# 
+![Unity](https://img.shields.io/badge/Unity-6-black?logo=unity)
+![C#](https://img.shields.io/badge/Language-C%23-512BD4)
+![Platform](https://img.shields.io/badge/Platform-Windows-blue)
+![Version](https://img.shields.io/badge/Version-1.0.0-green)
 
-# !\[Unity](https://img.shields.io/badge/Unity-6-black?logo=unity)
+## Overview
 
-# !\[C#](https://img.shields.io/badge/Language-C%23-512BD4)
+Bastion Protocol is a single-player, 3D first-person, wave-based defense game developed with Unity 6 and C#. Defend your base against increasingly challenging waves of hostile robots, manage ammunition, collect supplies, and operate a powerful laser turret.
 
-# !\[Platform](https://img.shields.io/badge/Platform-Windows-blue)
+The project focuses on modular gameplay systems, component-based architecture, event-driven communication, and responsive FPS combat.
 
-# !\[Version](https://img.shields.io/badge/Version-1.0.0-green)
-
-# !\[Status](https://img.shields.io/badge/Status-Released-success)
-
-# 
-
-# \## Overview
-
-# 
-
-# Bastion Protocol is a 3D first-person, wave-based defense game developed using Unity 6 and C#.
-
-# 
-
-# Players must defend their base against increasingly challenging waves of hostile robots by managing ammunition, collecting supplies, using grenades, and operating a powerful laser turret.
-
-# 
-
-# The project focuses on modular gameplay systems, component-based architecture, event-driven communication, and responsive combat mechanics.
-
-# 
-
-# \## Download \& Play
-
-# 
-
-# The game is available for free on Itch.io.
-
-# 
-
-# \*\*\[Download Bastion Protocol on Itch.io](https://bunyaminteke.itch.io/bastion-protocol)\*\*
-
-# 
-
-# A standalone Windows build is also available in the GitHub Releases section.
-
-# 
+**[Download and play for free on Itch.io](https://bunyaminteke.itch.io/bastion-protocol)** · [GitHub Releases](../../releases)
 
 ## Screenshots
 
-| Gameplay | Laser Turret |
-|---|---|
-| ![Gameplay](Screenshots/gameplay.png) | ![Laser Turret](Screenshots/laser-turret.png) |
+View gameplay screenshots and the main menu on the [official game page](https://bunyaminteke.itch.io/bastion-protocol).
+
+## Gameplay Features
+
+### Player and Weapons
+
+- First-person movement, mouse look, jumping, sprinting, and stamina management.
+- Rifle and SMG with distinct damage, fire rates, ammunition capacities, and recoil.
+- Hitscan combat, magazine and reserve ammunition, coroutine-based reloading, and weapon switching.
+- Height-based damage multipliers that reward precise aiming.
+- Castle entrance interaction that allows players to return to the base after falling.
+
+### Grenades and Laser Turret
+
+- Physics-based grenade throwing, timed explosions, and area-of-effect damage.
+- Controllable laser turret with independent yaw and pitch rotation, camera switching, penetrating damage, and energy management.
+- State-based turret behavior and automatic energy regeneration.
+
+### Enemies and Wave Progression
+
+- NavMesh-based robotic enemies with movement, attack, and death animations.
+- Randomized spawn locations and progressively larger enemy waves.
+- Automatic wave countdowns and progression.
+- Ammunition and grenade pickups between waves, with duplicate pickup prevention.
+- Castle health, victory and defeat conditions, restart, and main menu navigation.
+
+### Combat Feedback and UI
+
+- Hit markers with lethal-hit confirmation, floating damage numbers, and smooth camera recoil.
+- Muzzle flashes, bullet tracers, explosion particles, and combat audio.
+- HUD displaying castle health, stamina, ammunition, grenades, wave progress, and turret energy.
+- Main menu, gameplay instructions, and result screens.
 
-| Combat | Main Menu |
-|---|---|
-| ![Combat](Screenshots/combat.png) | ![Main Menu](Screenshots/main-menu.png) |
+## Technical Architecture
 
+Gameplay responsibilities are separated into Unity components. Shared interfaces and C# events connect systems where appropriate.
 
-# \## Gameplay Features
+| Component | Responsibility |
+| --- | --- |
+| `Health` | Damage, health tracking, and death events |
+| `WeaponData` | ScriptableObject-based weapon configuration |
+| `Weapon` | Shooting, ammunition, and reloading |
+| `WeaponController` | Weapon switching and ammunition distribution |
+| `PlayerMovements` | Movement, gravity, jumping, and stamina |
+| `PlayerLook` / `CameraRecoil` | Camera input and weapon recoil |
+| `EnemyMovement` | Navigation, attacks, and death behavior |
+| `EnemySpawner` | Enemy spawning and wave progression |
+| `GrenadeController` / `Grenade` | Grenade inventory, throwing, and explosions |
+| `LaserTurret` | Turret states, energy, and laser combat |
+| `IInteractable` / `PlayerInteraction` | Shared interaction contract and raycast detection |
+| `SupplySpawner` | Between-wave supply spawning |
+| `GameManager` | Game states and scene navigation |
+| `HitMarkerUI` / `DamageTextSpawner` | Combat feedback |
 
-# 
+### Event-Driven Communication
 
-# \### Player Controller
+C# events connect gameplay logic to dependent systems without requiring gameplay components to directly manage UI elements.
 
-# 
+- Health changes update health displays.
+- Enemy deaths update remaining enemy counts.
+- Wave completion triggers supply spawning.
+- Damage events trigger hit markers and floating damage numbers.
+- Game state changes control player input and result screens.
 
-# \- First-person movement and mouse-based camera control
+### Data-Driven Weapon Configuration
 
-# \- CharacterController-based movement
+Weapon characteristics are stored in ScriptableObjects, allowing damage, range, fire rate, ammunition, reload duration, and recoil to be adjusted independently of weapon behavior.
 
-# \- Sprinting and stamina management
+### Interface-Based Interaction
 
-# \- Jumping and gravity
+The `IInteractable` interface provides a common interaction contract for the laser turret and castle entrance. The player uses a shared raycast-based interaction system instead of separate input logic for each object.
 
-# \- Interactive castle entrance for player recovery
+### Physics and Combat
 
-# 
+- `Physics.Raycast` for hitscan weapons and interaction detection.
+- `Physics.RaycastAll` for penetrating laser attacks.
+- `Physics.OverlapSphere` for grenade area damage.
+- `HashSet<Health>` to prevent duplicate damage to targets with multiple colliders.
+- `Mathf.InverseLerp` and `Mathf.Lerp` for height-based weapon damage.
 
-# \### Weapon System
+## Technologies & Tools
 
-# 
+| Technology | Usage |
+| --- | --- |
+| Unity 6 | Game engine |
+| C# | Gameplay programming |
+| Universal Render Pipeline (URP) | Rendering and post-processing |
+| Unity AI Navigation | Enemy pathfinding |
+| TextMeshPro | HUD and floating damage numbers |
+| Unity Animator | Enemy animations |
+| Unity Physics | Movement, collision detection, and combat |
+| Particle System / LineRenderer | Combat visual effects |
+| Git / GitHub | Version control and releases |
+| Itch.io | Game distribution |
 
-# \- Rifle and SMG with distinct weapon characteristics
+## Controls
 
-# \- ScriptableObject-based weapon configuration
+| Input | Action |
+| --- | --- |
+| WASD | Move |
+| Mouse | Aim |
+| Left Mouse Button | Fire |
+| Left Shift | Sprint |
+| Space | Jump |
+| R | Reload |
+| 1 / 2 | Switch weapon |
+| G | Throw grenade |
+| E | Interact / operate turret |
 
-# \- Hitscan shooting using Physics.Raycast
+## Installation
 
-# \- Magazine and reserve ammunition management
+### Windows Build
 
-# \- Coroutine-based reloading
+1. Download the Windows x64 ZIP from Itch.io or GitHub Releases.
+2. Extract all files into a folder.
+3. Launch `BastionProtocol.exe`.
+4. Select Play from the main menu.
 
-# \- Weapon switching with persistent ammunition states
+### Run from Source
 
-# \- Height-based damage multipliers
+1. Clone or download this repository.
+2. Open the project using Unity Hub with Unity `6000.6.10f1`.
+3. Allow Unity to import assets and package dependencies.
+4. Open the MainMenu scene.
+5. Enter Play Mode.
 
-# \- Weapon-specific camera recoil
+## Development Goals
 
-# \- Muzzle flash, bullet tracers, and weapon audio
+This project was developed to practice building a complete game, from gameplay prototyping to release. Key areas include separation of concerns, reusable components, event-driven communication, state-based gameplay, AI navigation, resource balancing, combat feedback, and build testing.
 
-# 
+## Project Status
 
-# \### Grenade System
+- **Version:** 1.0.0
+- **Status:** Released
+- **Platform:** Windows x64
+- **Genre:** Single-player FPS / Wave-Based Defense
 
-# 
+## Credits
 
-# \- Physics-based grenade throwing
+Third-party models, animations, and audio assets retain their respective licenses. Refer to the asset attribution documentation included with the project where applicable.
 
-# \- Timed explosions
+Generative AI assistance was used for programming guidance, implementation support, and documentation.
 
-# \- Area-of-effect damage using Physics.OverlapSphere
+## Developer
 
-# \- Duplicate damage prevention using HashSet
+**Bünyamin Teke** — Software Engineering Graduate | Game Programming
 
-# \- Explosion particles and spatial audio
+[Itch.io Profile](https://bunyaminteke.itch.io/)
 
-# \- Limited grenade inventory
+---
 
-# 
-
-# \### Laser Turret System
-
-# 
-
-# \- Interactive and controllable stationary laser turret
-
-# \- Independent yaw and pitch rotation
-
-# \- Player and turret camera switching
-
-# \- Energy consumption and regeneration
-
-# \- Penetrating laser damage using Physics.RaycastAll
-
-# \- Duplicate target damage prevention
-
-# \- State-based turret behavior
-
-# \- Dynamic laser visualization using LineRenderer
-
-# 
-
-# \### Enemy AI \& Wave System
-
-# 
-
-# \- NavMesh-based enemy navigation
-
-# \- Randomized enemy spawn locations
-
-# \- Progressive wave difficulty
-
-# \- Automatic wave transitions and countdowns
-
-# \- Enemy movement, attack, and death behavior
-
-# \- Animator-based robotic enemy animations
-
-# \- Event-based enemy tracking
-
-# \- Castle targeting and damage
-
-# 
-
-# \### Supply System
-
-# 
-
-# \- Automatic supply spawning between enemy waves
-
-# \- Ammunition and grenade pickups
-
-# \- Configurable ammunition supply amounts
-
-# \- Grenade inventory capacity management
-
-# \- Duplicate pickup prevention
-
-# 
-
-# \### Combat Feedback
-
-# 
-
-# \- Dynamic hit markers
-
-# \- Red hit markers for lethal damage
-
-# \- Floating damage numbers
-
-# \- Camera recoil
-
-# \- Visual and audio feedback
-
-# 
-
-# \### User Interface
-
-# 
-
-# \- Main menu and gameplay instructions
-
-# \- Castle health bar
-
-# \- Ammunition and grenade counters
-
-# \- Stamina bar
-
-# \- Wave counter and remaining enemy count
-
-# \- Wave countdown
-
-# \- Laser turret energy and status indicators
-
-# \- Interaction prompts
-
-# \- Victory and defeat screens
-
-# \- Restart and main menu navigation
-
-# 
-
-# \## Technical Architecture
-
-# 
-
-# The project uses Unity's component-based approach to separate gameplay responsibilities and maintain modular systems.
-
-# 
-
-# | System | Responsibility |
-
-# |---|---|
-
-# | Health | Damage processing, health tracking, and death events |
-
-# | Weapon | Shooting, ammunition, and reloading |
-
-# | WeaponData | ScriptableObject-based weapon configuration |
-
-# | WeaponController | Weapon switching and ammunition distribution |
-
-# | PlayerMovements | Movement, jumping, sprinting, and stamina |
-
-# | PlayerLook | First-person camera control |
-
-# | CameraRecoil | Weapon recoil and smooth camera recovery |
-
-# | EnemyMovement | Enemy navigation, attacks, and death behavior |
-
-# | EnemySpawner | Enemy spawning and wave progression |
-
-# | GrenadeController | Grenade inventory and throwing |
-
-# | Grenade | Explosion and area-of-effect damage |
-
-# | LaserTurret | Turret states, energy management, and laser attacks |
-
-# | IInteractable | Shared interaction contract |
-
-# | PlayerInteraction | Raycast-based interaction detection |
-
-# | SupplySpawner | Between-wave supply management |
-
-# | GameManager | Game state and scene navigation |
-
-# | HitMarkerUI | Visual hit and kill confirmation |
-
-# | DamageTextSpawner | Floating damage feedback |
-
-# 
-
-# \## Software Engineering Concepts
-
-# 
-
-# The following programming concepts were applied throughout development:
-
-# 
-
-# \- Object-Oriented Programming
-
-# \- Encapsulation
-
-# \- Separation of Concerns
-
-# \- Component-Based Architecture
-
-# \- Interface-Based Programming
-
-# \- Event-Driven Communication
-
-# \- Observer Pattern
-
-# \- State-Based Gameplay Logic
-
-# \- Coroutines
-
-# \- Data-Driven Configuration
-
-# \- Reusable Gameplay Components
-
-# 
-
-# \### Event-Driven Communication
-
-# 
-
-# C# events and delegates are used to communicate between gameplay systems and UI components.
-
-# 
-
-# For example:
-
-# 
-
-# \- Health changes update health bars.
-
-# \- Enemy deaths update remaining enemy counts.
-
-# \- Wave completion triggers supply spawning.
-
-# \- Weapon changes update ammunition displays.
-
-# \- Damage events trigger hit markers and floating damage numbers.
-
-# \- Game state changes control player input and result screens.
-
-# 
-
-# This approach reduces direct dependencies between gameplay logic and visual presentation.
-
-# 
-
-# \### Data-Driven Weapon Configuration
-
-# 
-
-# Weapon properties are stored in ScriptableObjects, allowing weapon characteristics to be configured independently of weapon behavior.
-
-# 
-
-# Configurable properties include damage, fire rate, range, magazine capacity, reserve ammunition, reload duration, and recoil.
-
-# 
-
-# \### Interface-Based Interaction
-
-# 
-
-# The interaction system uses a shared `IInteractable` interface, allowing different objects to implement their own interaction behavior without requiring separate player interaction systems.
-
-# 
-
-# This approach is used by both the laser turret and the castle entrance.
-
-# 
-
-# \## Technologies \& Tools
-
-# 
-
-# | Technology | Usage |
-
-# |---|---|
-
-# | Unity 6 | Game engine |
-
-# | C# | Gameplay programming |
-
-# | Universal Render Pipeline | Rendering and post-processing |
-
-# | Unity AI Navigation | Enemy pathfinding |
-
-# | TextMeshPro | UI and floating damage numbers |
-
-# | Unity Physics | Collision detection and combat |
-
-# | Unity Animator | Enemy animations |
-
-# | Unity Particle System | Combat visual effects |
-
-# | Git | Version control |
-
-# | GitHub | Source code hosting and release distribution |
-
-# | Itch.io | Game distribution |
-
-# 
-
-# \## Controls
-
-# 
-
-# | Input | Action |
-
-# |---|---|
-
-# | WASD | Movement |
-
-# | Mouse | Aim |
-
-# | Left Mouse Button | Fire |
-
-# | Left Shift | Sprint |
-
-# | Space | Jump |
-
-# | R | Reload |
-
-# | 1 / 2 | Switch weapon |
-
-# | G | Throw grenade |
-
-# | E | Interact / Operate turret |
-
-# 
-
-# \## Installation
-
-# 
-
-# \### Windows Build
-
-# 
-
-# 1\. Download the latest Windows x64 release.
-
-# 2\. Extract all files from the ZIP archive.
-
-# 3\. Launch `BastionProtocol.exe`.
-
-# 4\. Select Play from the main menu.
-
-# 
-
-# \### Run from Source
-
-# 
-
-# 1\. Clone or download this repository.
-
-# 2\. Open the project using Unity Hub.
-
-# 3\. Use Unity version `6000.6.10f1`.
-
-# 4\. Allow Unity to import the project assets and dependencies.
-
-# 5\. Open the MainMenu scene.
-
-# 6\. Enter Play Mode.
-
-# 
-
-# \## Development Goals
-
-# 
-
-# Bastion Protocol was developed as a practical game programming project to improve experience in:
-
-# 
-
-# \- Designing interconnected gameplay systems
-
-# \- Building modular and reusable components
-
-# \- Implementing enemy AI and navigation
-
-# \- Managing gameplay states and transitions
-
-# \- Developing responsive FPS combat mechanics
-
-# \- Connecting gameplay systems through C# events
-
-# \- Balancing gameplay and resource management
-
-# \- Testing, building, and publishing a complete game
-
-# 
-
-# \## Project Status
-
-# 
-
-# \- \*\*Version:\*\* 1.0.0
-
-# \- \*\*Status:\*\* Released
-
-# \- \*\*Platform:\*\* Windows x64
-
-# \- \*\*Engine:\*\* Unity 6
-
-# \- \*\*Game Type:\*\* Single-player FPS / Wave-Based Defense
-
-# 
-
-# \## Credits
-
-# 
-
-# Third-party models, animations, and audio assets are used in accordance with their respective licenses.
-
-# 
-
-# Generative AI assistance was used during development for programming guidance, implementation support, and documentation.
-
-# 
-
-# \## Developer
-
-# 
-
-# \*\*Bünyamin Teke\*\*
-
-# 
-
-# Software Engineering Graduate | Game Programming
-
-# 
-
-# \[Itch.io Profile](https://bunyaminteke.itch.io/)
-
-# 
-
-# \---
-
-# 
-
-# \*Bastion Protocol — Defend. Survive. Prevail.\*
-
+*Bastion Protocol — Defend. Survive. Prevail.*
