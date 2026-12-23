@@ -19,6 +19,8 @@ public class Weapon : MonoBehaviour
     [Header("Ammo Settings")]
     
     [SerializeField] private int reserveAmmo = 120;
+    [SerializeField] private float minDamageMultiplier = 0.8f;
+    [SerializeField] private float maxDamageMultiplier = 2f;
 
     private int currentAmmo;
     private bool isReloading;
@@ -32,6 +34,7 @@ public class Weapon : MonoBehaviour
     [Header("Visual Effects")]
     [SerializeField] private ParticleSystem muzzleFlash;
     [SerializeField] private BulletTracer bulletTracerPrefab;
+    [SerializeField] private CameraRecoil cameraRecoil;
     void Awake()
     {
         currentAmmo = weaponData.magazineSize;
@@ -109,12 +112,18 @@ public class Weapon : MonoBehaviour
         {
 
             if(hit.collider.TryGetComponent<Health>(out Health health))
-                health.TakeDamage(weaponData.damage);
+                health.TakeDamage(CalculateDamage(hit));
 
             targetPoint = hit.point;
         }
 
         SpawnBulletTracer(targetPoint);
+
+        cameraRecoil.AddRecoil(
+            weaponData.verticalRecoil,
+            weaponData.horizontalRecoil
+        );
+
     }
 
     public void AddAmmo(int amount)
@@ -161,5 +170,23 @@ public class Weapon : MonoBehaviour
     
         OnAmmoChanged?.Invoke(currentAmmo, reserveAmmo);
   
+    }
+    private float CalculateDamage(RaycastHit hit)
+    {
+        Bounds bounds = hit.collider.bounds;
+
+        float hitHeight = Mathf.InverseLerp(
+            bounds.min.y,
+            bounds.max.y,
+            hit.point.y
+        );
+
+        float damageMultiplier = Mathf.Lerp(
+            minDamageMultiplier,
+            maxDamageMultiplier,
+            hitHeight
+        );
+
+        return weaponData.damage * damageMultiplier;
     }
 }

@@ -9,6 +9,7 @@ public class Health : MonoBehaviour
     private bool isDead;
     public event Action<Health> OnDeath;
     public event Action<float, float> OnHealthChanged;
+    public static event Action<Health, float, bool> OnAnyDamageTaken;
 
     public float CurrentHealth => currentHealth;
     public float MaxHealth => maxHealth;
@@ -21,18 +22,22 @@ public class Health : MonoBehaviour
     {
         if (isDead || damage <= 0) return;
 
-        currentHealth -= damage;
+        float actualDamage = Mathf.Min(damage, currentHealth);
 
-        currentHealth = Mathf.Max(0f, currentHealth);
+        currentHealth -= actualDamage;
+
+        bool isKill = currentHealth <= 0f;
+
         Debug.Log(this.name + " nesnesinin canı " + currentHealth);
 
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
 
-        if(currentHealth <= 0f)
+        OnAnyDamageTaken?.Invoke(this, actualDamage, isKill);
+
+        if (isKill)
         {
             Die();
         }
-
     }
 
     private void Die()

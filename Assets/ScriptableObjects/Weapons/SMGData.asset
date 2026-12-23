@@ -21,3 +21,5 @@ MonoBehaviour:
   magazineSize: 40
   startingReserveAmmo: 160
   reloadDuration: 1.5
+  verticalRecoil: 0.4
+  horizontalRecoil: 0.1

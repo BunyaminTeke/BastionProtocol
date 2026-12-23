@@ -17,4 +17,7 @@ public class WeaponData : ScriptableObject
     public int magazineSize = 30;
     public int startingReserveAmmo = 120;
     public float reloadDuration = 2f;
+
+    public float verticalRecoil = 1f;
+    public float horizontalRecoil = 0.3f;
 }
