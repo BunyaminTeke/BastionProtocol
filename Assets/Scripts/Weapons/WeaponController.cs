@@ -11,6 +11,10 @@ public class WeaponController : MonoBehaviour
     public event Action<Weapon> OnWeaponChanged;
     public Weapon CurrentWeapon => weapons[currentWeaponIndex];
 
+    [Header("Ammo Supply")]
+    [SerializeField] private int rifleAmmoSupply = 40;
+    [SerializeField] private int smgAmmoSupply = 60;
+
     void Start()
     {
         currentWeaponIndex = 0;
@@ -36,8 +40,8 @@ public class WeaponController : MonoBehaviour
 
     public void RefillAmmo()
     {
-        weapons[0].AddAmmo(60);
-        weapons[1].AddAmmo(80);
+        weapons[0].AddAmmo(rifleAmmoSupply);
+        weapons[1].AddAmmo(smgAmmoSupply);
     }
 
     void SwitchWeapon(int index)

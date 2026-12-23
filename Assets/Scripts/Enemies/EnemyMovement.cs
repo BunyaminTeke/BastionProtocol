@@ -96,8 +96,6 @@ public class EnemyMovement : MonoBehaviour
         this.target = target;
         this.castleHealth = castleHealth;
 
-        Debug.Log("Hedef konumu: " + target.position);
-
         agent.SetDestination(target.position);
         animator.SetBool("IsMoving", true);
     }

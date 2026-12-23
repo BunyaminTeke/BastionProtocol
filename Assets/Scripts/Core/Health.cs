@@ -28,8 +28,6 @@ public class Health : MonoBehaviour
 
         bool isKill = currentHealth <= 0f;
 
-        Debug.Log(this.name + " nesnesinin canı " + currentHealth);
-
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
 
         OnAnyDamageTaken?.Invoke(this, actualDamage, isKill);
@@ -45,6 +43,5 @@ public class Health : MonoBehaviour
         isDead = true;
 
         OnDeath?.Invoke(this);
-        Debug.Log(gameObject.name + " öldü!");
     }
 }

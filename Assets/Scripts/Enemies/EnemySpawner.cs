@@ -20,7 +20,6 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField] private int enemyIncreasePerWave = 3;
     [SerializeField] private float timeBetweenWaves = 10f;
     private int currentWave = 0;
-    private bool isSpawning;
     private List<Health> aliveEnemies = new List<Health>();
 
 
@@ -68,27 +67,13 @@ public class EnemySpawner : MonoBehaviour
         deadHealth.OnDeath -= HandleEnemyDeath;
         aliveEnemies.Remove(deadHealth);
 
-        Debug.Log("Kalan Düşman Sayısı: " + aliveEnemies.Count);
         OnEnemyCountChanged?.Invoke(aliveEnemies.Count);
         
         Destroy(deadHealth.gameObject, 2f);
 
-        CheckWaveCompletion();
-
     }
-
-    private void CheckWaveCompletion()
-    {
-        if (!isSpawning && aliveEnemies.Count == 0)
-        {
-            Debug.Log("Dalga Tamamlandı");
-        }
-    }
-
     private IEnumerator SpawnWave()
     {
-        isSpawning = true;
-
         for (int i = 0; i < enemiesPerWave; i++)
         {
             SpawnEnemy();
@@ -98,9 +83,6 @@ public class EnemySpawner : MonoBehaviour
                 yield return new WaitForSeconds(spawnInterval);
             }
         }
-
-        isSpawning = false;
-        CheckWaveCompletion();
     }
 
     private IEnumerator GameLoop()
@@ -111,8 +93,6 @@ public class EnemySpawner : MonoBehaviour
 
             currentWave = i + 1;
             OnWaveChanged?.Invoke(currentWave, totalWaves);
-
-            Debug.Log("Dalga Başladı: " + currentWave);
 
             yield return StartCoroutine(SpawnWave());
 
@@ -133,13 +113,17 @@ public class EnemySpawner : MonoBehaviour
 
     private IEnumerator WaveCountDown()
     {
-        for (int i = ((int)timeBetweenWaves); i > 0; i--)
+        for (int i = (int)timeBetweenWaves; i > 0; i--)
         {
-            OnCountDownChanged?.Invoke(i);
+            remainingCountdown = i;
+
+            OnCountDownChanged?.Invoke(remainingCountdown);
 
             yield return new WaitForSeconds(1f);
         }
 
-        OnCountDownChanged?.Invoke(0);
+        remainingCountdown = 0;
+
+        OnCountDownChanged?.Invoke(remainingCountdown);
     }
 }
