@@ -117,6 +117,15 @@ public class Weapon : MonoBehaviour
         SpawnBulletTracer(targetPoint);
     }
 
+    public void AddAmmo(int amount)
+    {
+        if (amount <= 0) return;
+
+        reserveAmmo += amount;
+
+        OnAmmoChanged?.Invoke(currentAmmo, reserveAmmo);
+    }
+
     void HandleReload()
     {
         if (isReloading)

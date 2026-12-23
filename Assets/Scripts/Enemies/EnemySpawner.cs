@@ -33,6 +33,7 @@ public class EnemySpawner : MonoBehaviour
     public event Action<int, int> OnWaveChanged;
     public event Action<int> OnEnemyCountChanged;
     public event Action<int> OnCountDownChanged;
+    public event Action OnWaveCompleted;
     void Awake()
     {
         StartCoroutine(GameLoop());
@@ -116,6 +117,11 @@ public class EnemySpawner : MonoBehaviour
             yield return StartCoroutine(SpawnWave());
 
             yield return new WaitUntil(() => aliveEnemies.Count == 0);
+
+            if (currentWave < totalWaves)
+            {
+                OnWaveCompleted?.Invoke();
+            }
 
             enemiesPerWave += enemyIncreasePerWave;
         }

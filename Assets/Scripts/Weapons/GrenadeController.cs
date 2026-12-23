@@ -50,8 +50,26 @@ public class GrenadeController : MonoBehaviour
             Debug.LogError("Grenade Rigidbody bulunamadı!");
             Destroy(grenade);
         }
-
-
-
     }
+
+    public bool AddGrenade(int amount)
+    {
+        if (amount <= 0) return false;
+
+        if (currentGrenadeCount >= maxGrenadeCount)
+            return false;
+
+        currentGrenadeCount = Mathf.Min(
+            currentGrenadeCount + amount,
+            maxGrenadeCount
+        );
+
+        OnGrenadeCountChanged?.Invoke(
+            currentGrenadeCount,
+            maxGrenadeCount
+        );
+
+        return true;
+    }
+
 }

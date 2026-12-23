@@ -34,6 +34,11 @@ public class WeaponController : MonoBehaviour
         }
     }
 
+    public void RefillAmmo()
+    {
+        weapons[0].AddAmmo(60);
+        weapons[1].AddAmmo(80);
+    }
 
     void SwitchWeapon(int index)
     {
