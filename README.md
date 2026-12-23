@@ -1,4 +1,6 @@
-# Bastion Protocol
+# BASTION PROTOCOL
+
+![Bastion Protocol](Screenshots/cover.png)
 
 **DEFEND. SURVIVE. PREVAIL.**
 
@@ -17,7 +19,21 @@ The project focuses on modular gameplay systems, component-based architecture, e
 
 ## Screenshots
 
-View gameplay screenshots and the main menu on the [official game page](https://bunyaminteke.itch.io/bastion-protocol).
+| Gameplay | Laser Turret |
+|---|---|
+| ![Gameplay](Screenshots/gameplay-2.png) | ![Laser Turret](Screenshots/laser.png) |
+
+| Combat | Battlefield |
+|---|---|
+| ![Combat](Screenshots/gameplay-3.png) | ![Battlefield](Screenshots/gameplay-4.png) |
+
+| Main Menu | How to Play |
+|---|---|
+| ![Main Menu](Screenshots/menu.png) | ![How to Play](Screenshots/howtoplay.png) |
+
+## Gameplay Features
+
+### Player and Weapons
 
 ## Gameplay Features
 
